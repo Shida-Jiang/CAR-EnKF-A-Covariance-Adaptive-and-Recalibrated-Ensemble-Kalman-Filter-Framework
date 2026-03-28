@@ -14,7 +14,7 @@ function results = run_enkf_slam_compare_paper(params)
 %   - velocity-based robot motion
 %   - nonlinear range-bearing measurements
 %   - sensor range r_max = 30
-%   - ensemble size N = 75
+%   - ensemble size N = 100
 %   - a circular-walk style experiment with many landmarks
 %
 % Important modeling choice:
