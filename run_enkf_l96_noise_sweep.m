@@ -95,7 +95,7 @@ function params = default_params(obsNoiseScale)
     params.recalibrate      = true;
     params.beta0            = 2;
     params.lambda           = 0.9;
-    params.tau              = 0.7;      % interpreted as tau_eff = tau * m
+    params.tau              = 1;      % interpreted as tau_eff = tau * m
     params.mu               = 0.1;
     params.betamin          = 0;
     params.betamax          = 1e6;

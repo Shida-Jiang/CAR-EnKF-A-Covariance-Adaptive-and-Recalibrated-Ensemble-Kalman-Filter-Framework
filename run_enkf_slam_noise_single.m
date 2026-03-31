@@ -77,7 +77,7 @@ function params = default_params_compare()
     params.inflation           = 1.05;
     params.beta0               = 2.0;
     params.lambda              = 0.90;
-    params.tau                 = 0.70;   % interpreted as tau_eff = tau * m
+    params.tau                 = 1;   % interpreted as tau_eff = tau * m
     params.mu                  = 0.10;
     params.betamin             = 0.0;
     params.betamax             = 1e6;
