@@ -95,7 +95,7 @@ function algs = build_algorithm_configs(params)
     baseInfl = params.inflation;
 
     proto = make_alg_config('', '', 1, false, 0, params.lambda, params.tau, params.mu, 0, 0);
-    algs  = repmat(proto, 6, 1);
+    algs  = repmat(proto, 8, 1);
 
     algs(1) = make_alg_config('stochastic_enkf', 'Stoch EnKF', ...
         baseInfl, false, 0, params.lambda, params.tau, params.mu, 0, 0);
@@ -110,6 +110,14 @@ function algs = build_algorithm_configs(params)
         baseInfl, true, 0, params.lambda, params.tau, params.mu, 0, 0);
     algs(6) = make_alg_config('etkf', 'ETKF + I1+I2', ...
         1.0, true, params.beta0, params.lambda, params.tau, params.mu, params.betamin, params.betamax);
+
+    % Conventional baseline at two further fixed inflation factors, to show
+    % that rho = 1.05 used above is the tuned optimum rather than an
+    % arbitrary choice.
+    algs(7) = make_alg_config('stochastic_enkf', 'Stoch EnKF rho=1.0', ...
+        1.0, false, 0, params.lambda, params.tau, params.mu, 0, 0);
+    algs(8) = make_alg_config('stochastic_enkf', 'Stoch EnKF rho=1.1', ...
+        1.1, false, 0, params.lambda, params.tau, params.mu, 0, 0);
 end
 
 function alg = make_alg_config(family, label, inflation, recalibrate, beta0, lambda, tau, mu, betamin, betamax)
@@ -805,15 +813,33 @@ function plot_final_trial(results, params)
 end
 
 function [c, ls] = get_compare_style(i, nAlg)
-    C = turbo(nAlg + 6);
-    if i <= nAlg/2
-        idx = i;
+% Colours for the six algorithms of the paper are unchanged: the turbo
+% index mapping below is evaluated with nCore = 6 regardless of how many
+% extra curves are plotted, so the stochastic-EnKF family keeps the blue
+% end and the ETKF family keeps the red end.
+%
+% Any further curves (the extra fixed-inflation reference baselines) are
+% drawn in neutral grey with dashed/dotted styles, so that they read as
+% references rather than competing with the six algorithms for hue, and
+% remain distinguishable in greyscale print.
+    nCore = min(nAlg, 6);
+    if i <= nCore
+        C = turbo(nCore + 6);
+        if i <= nCore/2
+            idx = i;
+        else
+            idx = round(nCore*1.5 + 7 - i);
+        end
+        idx = max(1, min(size(C,1), idx));
+        c = C(idx,:);
+        ls = '-';
     else
-        idx = round(nAlg*1.5 + 7 - i);
+        greys  = [0.45 0.45 0.45; 0.70 0.70 0.70; 0.25 0.25 0.25];
+        styles = {'--', ':', '-.'};
+        j  = min(i - nCore, size(greys,1));
+        c  = greys(j,:);
+        ls = styles{min(i - nCore, numel(styles))};
     end
-    idx = max(1, min(size(C,1), idx));
-    c = C(idx,:);
-    ls = '-';
 end
 
 function fig = create_sized_figure(figName, position)
